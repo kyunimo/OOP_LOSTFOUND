@@ -245,7 +245,7 @@ export default function App() {
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden md:flex flex-col w-60 bg-white border-r border-gray-100 shrink-0">
           <div className="px-6 py-5 border-b border-gray-100 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center"><PackageSearch size={16} className="text-white" /></div>
+            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0"><img src="./sti-logo.svg" alt="STI" className="w-full h-full object-cover" /></div>
             <div>
               <p className="font-bold text-[0.85rem] text-gray-900 leading-tight">STI College Gensan</p>
               <p className="text-[0.7rem] text-indigo-500">Lost &amp; Found</p>
