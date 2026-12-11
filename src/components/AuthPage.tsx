@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -9,6 +9,14 @@ export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "d
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [showNotice, setShowNotice] = useState(Boolean(notice));
+
+  useEffect(() => {
+    if (!notice) return;
+    setShowNotice(true);
+    const timer = window.setTimeout(() => setShowNotice(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +29,10 @@ export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "d
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name } },
+        options: {
+          data: { full_name: name },
+          emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+        },
       });
       if (error) setMsg({ text: error.message, ok: false });
       else if (!data.session) setMsg({ text: "Account created! Check your email to confirm, then sign in.", ok: true });
@@ -46,7 +57,11 @@ export function AuthPage({ theme, onToggleTheme, notice }: { theme: "light" | "d
             <p className="text-xs text-indigo-500">Campus Lost &amp; Found</p>
           </div>
         </div>
-        {notice && <p className="text-xs text-emerald-600 bg-emerald-50 rounded-lg px-3 py-2 mb-4">{notice}</p>}
+        {notice && showNotice && (
+          <div className="fixed top-[calc(1.25rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-sm rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-lg">
+            {notice}
+          </div>
+        )}
         <h1 className="text-gray-900 font-bold mb-4">{mode === "in" ? "Sign in" : "Create an account"}</h1>
         <form onSubmit={submit} className="space-y-3">
           {mode === "up" && (
